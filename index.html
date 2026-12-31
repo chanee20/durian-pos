@@ -279,7 +279,7 @@ const SEED_PRODUCTS=[
 {id:'GJHC',name:'冠軍黑刺',spec:'盒',cat:'cs',price:0,tax:0,off:1},
 {id:'JZHJ',name:'極致黑金',spec:'盒',cat:'cs',price:0,tax:0,off:1},
 {id:'ZJ',name:'竹腳',spec:'盒',cat:'cs',price:0,tax:0,off:1}];
-const APP_VER='12/31 版⑧';
+const APP_VER='12/31 版⑨';
 /* 商品分類：400g、200g 免稅，冰品和周邊應稅；周邊可以單賣，也當贈品和附袋 */
 /* 類目：總經理在「商品 → 管理類目」新增、改名、排順序、收起來，存在設定的 cats。
    這五個是內建的，編號不能改也不能刪；自己加的編號是 c 開頭。d:1＝榴槤類（免稅，結帳會附保冷袋） */
@@ -294,6 +294,8 @@ function setCats(l){const L=(Array.isArray(l)?l:[]).filter(c=>c&&c.id).map(c=>{c
   CATS=[...L,...CATS0.filter(b=>!L.some(c=>c.id===b.id))]}
 const CS_G={400:'d',200:'d2',ice:'s',cs:'c'};
 let PRODUCTS=[],P={},SHOP=[],CS_ITEMS=[],CSI={},CS_ALWAYS=[];
+/* 盤點時新增、公司清單上還沒有的品項放在 csNew（nw:1）：只出現在盤點，不會出現在結帳。總經理改過後就變成正式商品 */
+const withNew=c=>{const b=c.products||SEED_PRODUCTS,n=c.csNew||[];return n.length?[...b,...n.filter(x=>!b.some(p=>p.id===x.id))]:b};
 const unitOf=p=>p.unit||(p.cat==='400'||p.cat==='200'?'盒':p.spec);
 /* 設定一更新就重排：主力在前、周邊、收起來的在最後 */
 function setProducts(list){
@@ -306,8 +308,8 @@ function setProducts(list){
   const rank=p=>{if(p.off)return 999;if(p.cat==='goods')return 900;const i=CATS.findIndex(c=>c.id===p.cat);return i<0?800:i};
   PRODUCTS=L.map((p,i)=>[p,i]).sort((a,b)=>rank(a[0])-rank(b[0])||a[1]-b[1]).map(x=>x[0]);
   P=Object.fromEntries(PRODUCTS.map(p=>[p.id,p]));SHOP=PRODUCTS.filter(p=>p.cat!=='cs');
-  CS_ITEMS=PRODUCTS.filter(p=>p.cat!=='goods').map(p=>({id:p.id,name:pname(p.id),unit:unitOf(p),g:p.off?(p.tax?'sx':'dx'):CS_G[p.cat]||(isDur(p.cat)?'d':'s'),gn:p.off?'其他（目前不是主力的品項）':catName(p.cat,{ice:'冰品・甜點'})}));
-  CSI=Object.fromEntries(CS_ITEMS.map(c=>[c.id,c]));CS_ALWAYS=CS_ITEMS.filter(c=>!P[c.id].off).map(c=>c.id)}
+  CS_ITEMS=PRODUCTS.map(p=>({id:p.id,name:pname(p.id),unit:unitOf(p),g:p.off?(p.tax?'sx':'dx'):CS_G[p.cat]||(isDur(p.cat)?'d':'s'),gn:p.off?'其他（目前不是主力的品項）':catName(p.cat,{ice:'冰品・甜點',goods:'周邊'})}));
+  CSI=Object.fromEntries(CS_ITEMS.map(c=>[c.id,c]));CS_ALWAYS=CS_ITEMS.filter(c=>{const p=P[c.id];return !p.off&&!p.nw&&p.cat!=='goods'}).map(c=>c.id)}
 const cname=id=>CSI[id]?CSI[id].name:pname(id);
 const cunit=id=>CSI[id]?CSI[id].unit:'個';
 /* 可以當小禮的周邊（大抱枕只給滿額贈） */
@@ -390,7 +392,7 @@ const S={sdate:null,mode:'local',txns:[],moves:[],closes:[],counts:[],photos:[],
 try{const s=JSON.parse(localStorage.getItem('dpos-session2')||'null');if(s&&s.role&&s.role!=='boss')S.session=s}catch(e){}
 window.__S=S;
 /* 設定（含商品）不管從哪裡讀進來，商品清單都會跟著換 */
-{let c=S.config;Object.defineProperty(S,'config',{enumerable:true,get:()=>c,set(v){c=v;setCats(v.cats);setProducts(v.products||SEED_PRODUCTS)}});S.config=c}
+{let c=S.config;Object.defineProperty(S,'config',{enumerable:true,get:()=>c,set(v){c=v;setCats(v.cats);setProducts(withNew(v))}});S.config=c}
 const saveSession=()=>{try{localStorage.setItem('dpos-session2',JSON.stringify(S.session&&S.session.role==='boss'?null:S.session))}catch(e){}};
 const cfg=()=>S.config;
 /* ---------- 成本：加密存放，只有輸入總經理 PIN 才解得開；櫃姐／PT／行政端完全拿不到 ---------- */
@@ -557,8 +559,8 @@ function movesBetween(pt,prev,curKey,excl){const r={in:{},out:{}};const pk=prev?
 const csList=extra=>{const ids=CS_ITEMS.map(c=>c.id);for(const k of extra)if(!ids.includes(k))ids.push(k);return ids};
 function consignInterval(pt,cur,prev){const mv=movesBetween(pt,prev,ckey(cur.date,cur.ts));const rows=[];let qty=0,amt=0,noPrice=[];
   for(const id of csList(Object.keys(cur.lines||{}))){const L=(cur.lines||{})[id]||{};const now=cTotal(cur,id),before=prev?cTotal(prev,id):null,inQ=mv.in[id]||0,outQ=mv.out[id]||0;
-    if(!now&&!before&&!inQ&&!outQ&&!(cur.lines||{})[id])continue;const sold=prev?before+inQ-outQ-now:null;const pr=cprice(id,cur.date);
-    if(sold!=null&&sold>0){qty+=sold;amt+=sold*pr;if(!pr)noPrice.push(id)}rows.push({pid:id,before,inQ,outQ,now,shelf:lotSum(L,'shelf'),under:lotSum(L,'under'),wh:lotSum(L,'wh'),exp:lotsOf(L).map(x=>x.exp).filter(Boolean).join('、')||'',lots:lotsOf(L).filter(x=>num(x.shelf)+num(x.under)+num(x.wh)),sold,price:pr})}
+    if(!now&&!before&&!inQ&&!outQ&&!(cur.lines||{})[id])continue;const nu=!!prev&&(cur.added||[]).includes(id)&&!(prev.lines||{})[id]&&!inQ&&!outQ;const sold=prev&&!nu?before+inQ-outQ-now:null;const pr=cprice(id,cur.date);
+    if(sold!=null&&sold>0){qty+=sold;amt+=sold*pr;if(!pr)noPrice.push(id)}rows.push({pid:id,before:nu?null:before,inQ,outQ,now,shelf:lotSum(L,'shelf'),under:lotSum(L,'under'),wh:lotSum(L,'wh'),exp:lotsOf(L).map(x=>x.exp).filter(Boolean).join('、')||'',lots:lotsOf(L).filter(x=>num(x.shelf)+num(x.under)+num(x.wh)),sold,price:pr})}
   return {rows,qty,amt,noPrice}}
 function consignExpected(pt,date,excl){const cs=countsOf(pt).filter(c=>c.date<=date&&c.id!==excl);const last=cs[cs.length-1];{const z=linkOf(pt);if(z)return {last,e:hybridEnd(pt,z.id,date,excl)}}const mv=movesBetween(pt,last,ckey(date,9e14),excl);const e={};
   for(const id of csList(Object.keys(P)))e[id]=(last?cTotal(last,id):0)+(mv.in[id]||0)-(mv.out[id]||0);return {last,e}}
@@ -604,6 +606,7 @@ function countReport(c){const cs=countsOf(c.store);const i=cs.findIndex(x=>x.id=
   {const ps=[];for(const [k,l] of Object.entries(c.lines||{}))for(const x of lotsOf(l))if(num(x.sold))ps.push(cname(k)+(x.exp?'('+dotDate(x.exp)+')':'')+num(x.sold)+cunit(k));if(ps.length)s+='\n賣出：'+ps.join('、')}
   if(prev){const sold=R.rows.filter(r=>r.sold>0);s+='\n（系統推估：自 '+dlabel(prev.date)+' 賣出 '+R.qty+' 件'+(sold.length?'：'+sold.map(r=>cname(r.pid)+r.sold).join('、'):'')+'，約 '+money(R.amt)+'）';const neg=R.rows.filter(r=>r.sold<0);if(neg.length)s+='\n⚠️ 比應有的多：'+neg.map(r=>cname(r.pid)+(-r.sold)).join('、')+'（可能有補貨沒登錄）'}
   else s+='\n（第一次盤點，作為基準）';
+  {const ad=(c.added||[]).filter(k=>(c.lines||{})[k]);if(ad.length){s+='\n🆕 盤點時新增的品項：'+ad.map(cname).join('、')+'（第一次點，先當基準）';const np=ad.filter(k=>P[k]&&P[k].nw&&!cprice(k,c.date));if(np.length)s+='\n　'+np.map(cname).join('、')+' 還沒有售價，請公司補'}}
   if(c.issues&&c.issues.length)s+='\n⚠️ 現場回報：'+c.issues.join('、')+(c.note?'（'+c.note+'）':'');else if(c.note)s+='\n備註：'+c.note;return s.replace(/\n{3,}/g,'\n\n')}
 function alerts(date,storeF){const out=[];
   for(const st of COUNTERS){if(storeF!=='all'&&storeF!==st.id)continue;const ts=dayTxns(st.id,date),c=closeOf(st.id,date);
@@ -953,7 +956,7 @@ function vClose(){const s=S.session.store,d=sd();const T=sysTotals(s,d);const c=
   return h}
 
 /* ---------- 寄賣盤點 PT ---------- */
-function ptInit(){return {date:today(),lines:{},before:[],after:[],issues:[],note:'',all:false}}
+function ptInit(){return {date:today(),lines:{},before:[],after:[],issues:[],note:'',added:[]}}
 const blank=v=>String(v??'')==='';
 /* 一個效期一列：效期｜總計(應有)｜架上｜冰箱底｜超市冷凍｜小記｜賣出｜進貨｜其他 —— 每個效期各算各的 */
 const shortDate=d=>d?d.slice(2).replace(/-/g,'.'):'';
@@ -962,7 +965,7 @@ function lotPrev(last,id,exp){if(!last)return null;const ls=lotsOf((last.lines||
   let q=num(x.shelf)+num(x.under)+num(x.wh)+num(x.in)-num(x.out);if(one&&!('in' in x)&&!('out' in x))q+=num((last.inQ||{})[id])-num((last.outQ||{})[id]);return q}
 function lotLine(id,c,j,lots,last){const pre='pt.lines.'+id+'.lots.'+j;const x=lots[j]||{};const cnt=num(x.shelf)+num(x.under)+num(x.wh);const filled=!blank(x.shelf)||!blank(x.under)||!blank(x.wh);
   const lab=c.name+(x.exp?'（'+dotDate(x.exp)+'）':'');
-  return '<div class="lrow" data-row="'+id+'-'+j+'"><button class="expb'+(x.exp?'':' empty')+'" data-act="ptexpopen" data-v="'+id+'|'+j+'" aria-label="'+esc(c.name)+' 效期">'+(x.exp?shortDate(x.exp):(filled&&!cnt&&!num(x.sold)&&!num(x.in)?'不用效期':'選效期'))+'</button>'+
+  return '<div class="lrow" data-row="'+id+'-'+j+'"><button class="expb'+(x.exp||(P[id]&&P[id].cat==='goods')?'':' empty')+'" data-act="ptexpopen" data-v="'+id+'|'+j+'" aria-label="'+esc(c.name)+' 效期">'+(x.exp?shortDate(x.exp):(filled&&!cnt&&!num(x.sold)&&!num(x.in)?'不用效期':P[id]&&P[id].cat==='goods'?'不用效期':'選效期'))+'</button>'+
     '<div class="ro tot">'+(filled?cnt:'')+'</div>'+
     ['shelf','under','wh'].map(f=>numf(pre+'.'+f,lab+'・'+({shelf:'架上',under:'冰箱底',wh:'超市冷凍'}[f]),null,'rowq')).join('')+
     '<div class="ro sub">'+(filled?cnt:'')+'</div>'+
@@ -972,6 +975,17 @@ function vExp(){const E=S.ui.ex;if(!E)return '';const c=CSI[E.id];const L=S.pt.l
     (ch.length?'<p class="small">點一個日期</p><div class="chips wrap" style="padding:0">'+ch.map(d=>'<button class="chip'+(x.exp===d?' on':'')+'" data-act="ptexpset" data-v="'+d+'">'+dotDate(d)+'</button>').join('')+'</div>':'')+
     '<p class="small" style="margin-top:14px">不在上面的話，選日期：</p><input id="exin" type="date" class="in" value="'+esc(x.exp||'')+'" data-act-in="ptexpin">'+
     (x.exp?'<button class="btn ghost" style="margin-top:18px" data-act="ptexpclear">清除效期（賣完或整批寄回，數量 0）</button>':'')+(L.lots.length>1?'<button class="btn ghost" style="margin-top:10px;color:var(--bad)" data-act="ptexpdel">刪除這一列</button>':'')}
+/* 盤點時新增品項：先從清單點，沒有才自己打名稱 */
+const ptShown=id=>{const T=S.pt,{last,e}=consignExpected(S.session.store,T.date,T.editId);return !!(e[id]>0||(last&&(last.lines||{})[id])||T.lines[id]||CS_ALWAYS.includes(id))};
+function vPtAdd(){const E=S.ui.pa;if(!E)return '';const L=CS_ITEMS.filter(c=>!ptShown(c.id));
+  const grp=(t,l)=>l.length?'<div class="sec">'+t+'</div><div class="chips wrap" style="padding:0 0 8px">'+l.map(c=>'<button class="chip" data-act="ptadd" data-v="'+c.id+'">'+esc(c.name)+'</button>').join('')+'</div>':'';
+  const g=c=>P[c.id].nw?'n':P[c.id].cat==='goods'&&!P[c.id].off?'g':'o';
+  return '<div class="sh-h"><h2>新增品項</h2><button class="x" data-act="closesheet" aria-label="關閉">×</button></div>'+(L.length?'<p class="small">點一下，就加進盤點表</p>':'')+
+    grp('周邊',L.filter(c=>g(c)==='g'))+grp('之前自己新增的',L.filter(c=>g(c)==='n'))+grp('其他品項',L.filter(c=>g(c)==='o'))+
+    '<div class="sec">上面都沒有？自己打名稱</div><input id="pa-name" class="in'+(E.err?' need':'')+'" autocomplete="off" maxlength="30" placeholder="品項名稱" aria-label="品項名稱" value="'+esc(E.name)+'" data-bind="ui.pa.name">'+
+    '<p class="small" style="margin:12px 0 6px">怎麼算一份？</p><div class="chips wrap" style="padding:0 0 8px">'+UNITS.map(u=>'<button class="chip'+(E.unit===u?' on':'')+'" data-act="ptaddunit" data-v="'+u+'">'+u+'</button>').join('')+'</div>'+
+    (E.err?'<div class="guard" role="alert"><b>還差一點</b><div>・'+esc(E.err)+'</div></div>':'')+
+    '<button class="btn" data-act="ptaddnew">加進盤點表</button><p class="small">只會加在盤點，不會出現在結帳。售價由總經理之後再補。</p>'}
 function vPT(){const s=S.session.store;if(!S.pt)S.pt=ptInit();const T=S.pt;const {last,e}=consignExpected(s,T.date,T.editId);
   let h=topBar(sname(s),S.session.name+' · 寄賣盤點')+'<div class="main nobar"><h1>'+esc(sname(s))+' 盤點</h1>';
   if(T.editId)h+='<div class="msg gold">正在修改 '+dlabel(T.date)+' 已送出的盤點。改好按最下面「儲存修改」。<button class="lnk" data-act="ptcancel">不改了</button></div>';
@@ -981,8 +995,8 @@ function vPT(){const s=S.session.store;if(!S.pt)S.pt=ptInit();const T=S.pt;const
   h+='<div class="card"><h3><span class="stepno">1</span>盤點前拍一張冰櫃</h3>'+uploader('ptbefore','拍盤點前照片')+thumbs(bp)+'</div>';
   if(last&&!T.editId&&T.prefill!==last.id){for(const [k,l] of Object.entries(last.lines||{})){const ls=lotsOf(l).filter(x=>num(x.shelf)+num(x.under)+num(x.wh)+num(x.in)-num(x.out)>0);if(!ls.length||(T.lines[k]&&(T.lines[k].lots||[]).length))continue;const ex=[...new Set(ls.map(x=>x.exp||''))];T.lines[k]={lots:ex.map(d=>({exp:d}))}}T.prefill=last.id}
   const has=id=>e[id]>0||(last&&(last.lines||{})[id])||T.lines[id]||CS_ALWAYS.includes(id);
-  const items=CS_ITEMS.filter(c=>T.all||has(c.id));
-  h+='<div class="card"><h3><span class="stepno">2</span>點數量（先點，再補貨）</h3><p class="small" style="margin-top:-4px">架上、冰箱底、超市冷凍分開填，小計自動加。跟原本的盤點表一樣，一個效期一列，每一列各算各的：<b>總計、小記</b>＝架上＋冰箱底＋超市冷凍，自動加。點架上會依序跳到冰箱底、超市冷凍，點完按「完成」。<b>賣出、進貨、其他</b>有的時候再點來填。點格子跳出數字，點一下就填好並跳下一格。有新的效期，按「＋ 新增一列效期」。<b>賣完或整批寄回（數量 0）</b>：點效期，按「清除效期」就好。</p>';
+  const items=CS_ITEMS.filter(c=>has(c.id));
+  h+='<div class="card"><h3><span class="stepno">2</span>點數量（先點，再補貨）</h3><p class="small" style="margin-top:-4px">架上、冰箱底、超市冷凍分開填，小計自動加。跟原本的盤點表一樣，一個效期一列，每一列各算各的：<b>總計、小記</b>＝架上＋冰箱底＋超市冷凍，自動加。點架上會依序跳到冰箱底、超市冷凍，點完按「完成」。<b>賣出、進貨、其他</b>有的時候再點來填。點格子跳出數字，點一下就填好並跳下一格。有新的效期，按「＋ 新增一列效期」。<b>賣完或整批寄回（數量 0）</b>：點效期，按「清除效期」就好。<b>表上沒有的品項</b>：拉到這張表最下面，按「＋ 新增品項」。</p>';
   h+='<div class="lhead"><span>效期</span><span>總計</span><span>架上</span><span>冰箱底</span><span>超市冷凍</span><span>小記</span><span>賣出</span><span>進貨</span><span>其他</span></div>';
   const lastKey=last?ckey(last.date,last.ts):'';
   let lastG='';
@@ -990,10 +1004,10 @@ function vPT(){const s=S.session.store;if(!S.pt)S.pt=ptInit();const T=S.pt;const
     const lots=T.lines[id].lots;
     if(c.gn!==lastG){h+='<div class="cs-g '+c.g+'">'+esc(c.gn)+'</div>';lastG=c.gn}
     const adm=S.moves.filter(m=>m.store===s&&m.role!=='pt'&&(m.lines||{})[id]&&(!lastKey||ckey(m.date,m.ts)>lastKey)&&MOVE_TYPES[m.type]).reduce((a,m)=>a+MOVE_TYPES[m.type].sign*m.lines[id],0);
-    h+='<div class="lgrp'+((S.ui.miss||[]).includes('cr-'+id)?' need':'')+'" id="cr-'+id+'"><div class="lg-h"><b>'+esc(c.name)+'</b>'+codeTag(id)+(adm?'<span class="small neg">行政另有'+(adm>0?'補貨 '+adm:'退回 '+(-adm))+'（沒有效期，不在各列總計裡）</span>':'')+'</div>';
+    h+='<div class="lgrp'+((S.ui.miss||[]).includes('cr-'+id)?' need':'')+'" id="cr-'+id+'"><div class="lg-h"><b>'+esc(c.name)+'</b>'+codeTag(id)+(adm?'<span class="small neg">行政另有'+(adm>0?'補貨 '+adm:'退回 '+(-adm))+'（沒有效期，不在各列總計裡）</span>':'')+((T.added||[]).includes(id)?'<span class="small">剛新增</span><button class="lnk" data-act="ptadddel" data-v="'+id+'">拿掉</button>':'')+'</div>';
     lots.forEach((x,j)=>h+=lotLine(id,c,j,lots,last));
     h+='<button class="lnk addl" data-act="ptlotadd" data-v="'+id+'">＋ 新增一列效期</button></div>'}
-  h+='<button class="mini" style="margin-top:8px" data-act="ptall">'+(T.all?'只顯示這裡有的品項':'顯示全部 '+CS_ITEMS.length+' 個品項')+'</button></div>';
+  h+='<button class="btn ghost" style="margin-top:14px" data-act="ptaddopen">＋ 新增品項</button></div>';
   h+='<div class="card"><h3><span class="stepno">3</span>盤點後再拍一張</h3><p class="small" style="margin-top:-4px">補完貨、排好之後拍，讓公司看擺放、冰櫃狀況</p>'+uploader('ptafter','拍盤點後照片')+thumbs(ap)+'</div>';
   h+='<div class="card"><h3><span class="stepno">4</span>現場有什麼要回報？</h3><div class="chips wrap">'+ISSUES.map(k=>'<button class="chip sm'+(T.issues.includes(k)?' on':'')+'" data-act="ptissue" data-v="'+k+'">'+k+'</button>').join('')+'</div><input id="ptn" class="in" placeholder="補充說明（選填）" value="'+esc(T.note)+'" data-bind="pt.note"></div>';
   if(S.ui.uploading)h+='<div class="msg gold">照片上傳中…</div>';
@@ -1021,7 +1035,7 @@ function vAdmin(){const G=S.adm;const isC=STORES.find(s=>s.id===G.store).type===
   h+='<p class="small" style="margin-top:-6px">'+(isC?(G.type==='restock'?'送貨到寄賣點。PT 盤點時順手補的，PT 在盤點頁填「進貨」就好，這裡不用再登一次。':'從寄賣點收回的貨。'):({in:'開櫃第一批貨。',restock:'櫃上沒貨、當天再送第二、三批時用。這是 '+dlabel(G.date)+' 的第 '+seq+' 批（含進櫃）。',return:'撤櫃時把剩下的貨帶回倉庫。'}[G.type]))+'</p>';
   h+='<div class="field" style="grid-template-columns:5.5em minmax(0,1fr)"><label for="gd">'+label+'日期</label><input id="gd" type="date" class="in" value="'+G.date+'" data-act-in="adate"></div>';
   h+='<div class="card"><div class="pr" style="font-size:13px;color:var(--mute)"><div>品項・目前'+(isC?'應有':'可售')+'</div><div>數量</div><div>登錄後</div></div>';
-  const ids=(isC?CS_ITEMS:SHOP).map(c=>c.id).filter(id=>!P[id].off||(isC?ex[id]:st[id].avail)||num(G.q[id]));
+  const ids=(isC?CS_ITEMS:SHOP).map(c=>c.id).filter(id=>(isC?CS_ALWAYS.includes(id):!P[id].off)||(isC?ex[id]:st[id].avail)||num(G.q[id]));
   let total=0,bad=false;for(const id of ids){const now=isC?ex[id]:st[id].avail;const q=num(G.q[id]);total+=q;const after=now+sign*q;if(after<0)bad=true;
     h+='<div class="pr"><div><b>'+esc(isC?cname(id):pname(id))+'</b>'+codeTag(id)+'<div class="now">'+(isC?'應有 ':'可售 ')+now+(P[id].pack?'・'+P[id].pack+'，請填杯數':'')+'</div></div><div class="step"><button data-act="aq" data-v="'+id+'" data-d="-1" aria-label="減少">−</button><input id="g-'+id+'" inputmode="numeric" placeholder="0" value="'+(q||'')+'" data-bind="adm.q.'+id+'" aria-label="數量"><button data-act="aq" data-v="'+id+'" data-d="1" aria-label="增加">＋</button></div><div class="aft'+(after<0?' neg':'')+'">'+(q?after:'')+'</div></div>'}
   h+='</div><input id="gn" class="in" placeholder="備註（例：畢哥指示、冰箱較小）" value="'+esc(G.note)+'" data-bind="adm.note">';
@@ -1154,7 +1168,7 @@ function vMonth(d){const B=S.boss;const month=(B.month||d.slice(0,7));const stor
   return h}
 /* ---------- 商品：總經理新增、改價、收起來 ---------- */
 const UNITS=['杯','盒','顆','支','個','包'];
-const rawProducts=()=>cfg().products||SEED_PRODUCTS;
+const rawProducts=()=>withNew(cfg());
 const usedProduct=id=>[S.txns,S.moves,S.closes,S.counts].some(l=>l.some(o=>[o.sold,o.gifts,o.lines,o.counts].some(m=>m&&m[id]!=null)));
 function campUse(id){for(const c of CAMPAIGNS)if(c.end>=today()&&([...c.combos,...c.addons].some(x=>x.items[id]||(x.gifts||{})[id])||c.thresholds.some(t=>t.gift===id||t.fallback===id)))return '「'+c.name+'」活動到 '+dlabel(c.end)+' 還會用到，活動結束後才能收起來';
   return id==='BAGS'&&cfg().autoBag?'結帳會自動附這個袋子。要先到「設定」關掉「買榴槤自動附 1 個簡易保冷袋」':''}
@@ -1236,6 +1250,7 @@ function vSheet(){if(S.sheet==='cart')return vCart();if(S.sheet==='done')return 
   if(S.sheet==='photo'){const p=photoById(S.ui.phId);if(!p)return '';return '<div class="sh-h"><h2>'+esc(sname(p.store)+'・'+p.kind)+'</h2><button class="x" data-act="closesheet" aria-label="關閉">×</button></div><img class="big-img" src="'+esc(photoSrc(p))+'" alt="'+esc(p.kind)+'照片"><p class="small">'+dlabel(p.date)+' '+esc(p.time||'')+'・'+esc(p.by||'')+(p.note?'・'+esc(p.note):'')+'</p>'}
   if(S.sheet==='pick')return vPick();
   if(S.sheet==='exp')return vExp();
+  if(S.sheet==='ptadd')return vPtAdd();
   if(S.sheet==='stmt')return vStmt();
   if(S.sheet==='prod')return vProd();
   if(S.sheet==='cats')return vCats();
@@ -1376,20 +1391,30 @@ const A={
   copytxt(){copyText(S.ui.lastCountRep||'')},
   phkind(v){S.ph.kind=v},
   viewph(v){S.ui.phId=v;S.sheet='photo'},
-  ptall(){S.pt.all=!S.pt.all},
+  ptaddopen(){S.ui.pa={name:'',unit:'盒'};S.sheet='ptadd';S.ui.pkTop=true},
+  ptadd(v){const T=S.pt;if(!P[v])return;if(!ptShown(v)){T.added=[...(T.added||[]),v];T.lines[v]={lots:[{exp:expOf(v).length===1?expOf(v)[0]:''}]}}
+    S.sheet=null;S.ui.pa=null;S.ui.guard=null;S.ui.confirm=null;S.ui.miss=null;S.ui.jump='cr-'+v;toast('已加進盤點表：'+cname(v))},
+  ptaddunit(v){S.ui.pa.unit=v;S.ui.pa.err=''},
+  async ptaddnew(){const E=S.ui.pa;if(!E||E.busy)return;const name=String(E.name||'').replace(/\s+/g,' ').trim();E.err=!name?'請打品項名稱':/[<>"&]/.test(name)?'名稱不要用 < > " & 這些符號':'';if(E.err){S.ui.jump='pa-name';return render()}
+    const k=x=>String(x).replace(/\s/g,'').toLowerCase(),d=PRODUCTS.find(p=>k(p.name)===k(name)||k(pname(p.id))===k(name)||(p.code&&k(p.code)===k(name)));if(d){A.ptadd(d.id);return render()}
+    const id='N'+Date.now().toString(36)+Math.random().toString(36).slice(2,4),c=clone(cfg());c.csNew=[...(c.csNew||[]),{id,name,spec:E.unit,unit:E.unit,cat:'cs',price:0,tax:1,nw:1}];E.busy=true;const ok=await Store.saveConfig(c);E.busy=false;if(ok)A.ptadd(id);render()},
+  async ptadddel(v){const T=S.pt;T.added=(T.added||[]).filter(x=>x!==v);delete T.lines[v];S.ui.guard=null;S.ui.confirm=null;S.ui.miss=null;
+    /* 自己打的名稱打錯了、從來沒用過，就一起清掉 */
+    if(P[v]&&P[v].nw&&!usedProduct(v)){const c=clone(cfg());c.csNew=(c.csNew||[]).filter(x=>x.id!==v);if(await Store.saveConfig(c))toast('已拿掉')}render()},
   ptissue(v){const i=S.pt.issues.indexOf(v);if(i>=0)S.pt.issues.splice(i,1);else S.pt.issues.push(v)},
   async ptsave(){const T=S.pt,s=S.session.store;const lines={},inQ={},outQ={};
     const lotFilled=x=>!blank(x.shelf)||!blank(x.under)||!blank(x.wh);const lotUsed=x=>lotFilled(x)||num(x.in)||num(x.out)||num(x.sold);const filled=id=>lotsOf(T.lines[id]||{}).some(lotFilled);
     {const {last,e}=consignExpected(s,T.date,T.editId);const list=[],miss=[];
       if(!T.before.length){list.push('第 1 步：還沒拍盤點前的照片');miss.push('up-ptbefore')}
       const left=CS_ITEMS.filter(c=>e[c.id]>0&&!filled(c.id));if(left.length){list.push('第 2 步：還有 '+left.length+' 項沒填（'+left.slice(0,4).map(c=>c.name).join('、')+(left.length>4?'…':'')+'），沒有就填 0');left.forEach(c=>miss.push('cr-'+c.id))}
+      const na=(T.added||[]).filter(id=>!filled(id)&&!left.some(c=>c.id===id));if(na.length){list.push('第 2 步：剛新增的 '+na.map(cname).join('、')+' 還沒填數量，不需要就按「拿掉」');na.forEach(id=>miss.push('cr-'+id))}
       if(!CS_ITEMS.some(c=>filled(c.id))&&!left.length){list.push('第 2 步：還沒填任何數量')}
       const hasQ=x=>num(x.shelf)+num(x.under)+num(x.wh)+num(x.in)+num(x.sold)+num(x.out)>0;const noExp=CS_ITEMS.filter(c=>{const ls=lotsOf(T.lines[c.id]||{}).filter(lotUsed);return ls.length>1&&ls.some(x=>!x.exp&&hasQ(x))});if(noExp.length){list.push(noExp.map(c=>c.name).join('、')+' 有兩個以上效期，有數量的那一批要選效期（數量 0 的可以不選）');noExp.forEach(c=>miss.push('cr-'+c.id))}
       const dup=CS_ITEMS.filter(c=>{const ex=lotsOf(T.lines[c.id]||{}).filter(lotUsed).map(x=>x.exp).filter(Boolean);return new Set(ex).size!==ex.length});if(dup.length){list.push(dup.map(c=>c.name).join('、')+' 有兩批選了同一個效期，請合併成一批或改效期');dup.forEach(c=>miss.push('cr-'+c.id))}
       if(!T.after.length){list.push('第 3 步：還沒拍盤點後的照片');miss.push('up-ptafter')}
       if(blockIf(list,miss))return render();
       const tot=id=>{const L=T.lines[id]||{};return lotSum(L,'shelf')+lotSum(L,'under')+lotSum(L,'wh')};
-      if(last&&S.ui.confirm!=='pt'){const more=CS_ITEMS.filter(c=>filled(c.id)&&tot(c.id)>e[c.id]);
+      if(last&&S.ui.confirm!=='pt'){const more=CS_ITEMS.filter(c=>filled(c.id)&&!(T.added||[]).includes(c.id)&&tot(c.id)>e[c.id]);
         if(more.length){S.ui.confirm='pt';S.ui.guard={list:[more.map(c=>c.name+' 比應有多 '+(tot(c.id)-e[c.id])).join('、')+'。是不是點錯，或有補貨沒登錄？這次帶來補的請填在「進貨」，不是加在架上。'],confirm:true};S.ui.jump='guard';return render()}}
       S.ui.guard=null;S.ui.confirm=null}
     for(const [k,l] of Object.entries(T.lines)){const ls=lotsOf(l).filter(lotUsed);if(!ls.length)continue;
@@ -1397,6 +1422,7 @@ const A={
       const i=ls.reduce((a,x)=>a+num(x.in),0),o=ls.reduce((a,x)=>a+num(x.out),0);if(i)inQ[k]=i;if(o)outQ[k]=o}
     const old=T.editId?S.counts.find(c=>c.id===T.editId):null;const ts=old?old.ts:Date.now();
     const c={id:old?old.id:uid('c'),store:s,date:T.date,time:old?old.time:nowTime(),ts,by:old?old.by:S.session.name,lines,inQ,outQ,before:T.before,after:T.after,issues:T.issues,note:T.note.trim()};
+    {const ad=(T.added||[]).filter(k=>lines[k]);if(ad.length)c.added=ad}
     if(old){c.edited=Date.now();c.editedBy=S.session.name}
         const hadIn=old&&S.moves.some(m=>m.id===c.id+'-in'),hadOut=old&&S.moves.some(m=>m.id===c.id+'-out');
     const extra=[];if(Object.keys(inQ).length||hadIn)extra.push({id:c.id+'-in',store:s,date:T.date,time:c.time,ts:ts+1,type:'restock',by:c.by,role:'pt',lines:inQ,reason:'盤點時補貨',note:''});
@@ -1408,7 +1434,7 @@ const A={
     for(const [k,l] of Object.entries(c.lines||{})){const ls=lotsOf(l).map(x=>({exp:x.exp||'',shelf:String(num(x.shelf)),under:String(num(x.under)),wh:num(x.wh)?String(num(x.wh)):'',sold:num(x.sold)?String(num(x.sold)):'',in:num(x.in)?String(num(x.in)):'',out:num(x.out)?String(num(x.out)):''}));
       if(!ls.some(x=>x.in)&&(c.inQ||{})[k])ls[0].in=String(c.inQ[k]);if(!ls.some(x=>x.out)&&(c.outQ||{})[k])ls[0].out=String(c.outQ[k]);lines[k]={lots:ls}}
     for(const [k,q] of Object.entries(c.inQ||{}))if(!lines[k])lines[k]={lots:[{exp:'',in:String(q)}]};for(const [k,q] of Object.entries(c.outQ||{}))if(!lines[k])lines[k]={lots:[{exp:'',out:String(q)}]};
-    S.pt={date:c.date,lines,before:[...(c.before||[])],after:[...(c.after||[])],issues:[...(c.issues||[])],note:c.note||'',all:false,editId:c.id,prefill:'x'};S.ui.lastCountRep=null;window.scrollTo(0,0)},
+    S.pt={date:c.date,lines,before:[...(c.before||[])],after:[...(c.after||[])],issues:[...(c.issues||[])],note:c.note||'',added:[...(c.added||[])],editId:c.id,prefill:'x'};S.ui.lastCountRep=null;window.scrollTo(0,0)},
   ptcancel(){S.pt=ptInit();S.ui.guard=null},
   ptlotadd(v){const L=S.pt.lines[v]=S.pt.lines[v]||{lots:[]};L.lots=L.lots||[];L.lots.push({exp:''});S.ui.ex={id:v,j:L.lots.length-1};S.sheet='exp';S.ui.pkTop=true},
   ptexpopen(v){const [id,j]=v.split('|');S.ui.ex={id,j:+j};S.sheet='exp';S.ui.pkTop=true},
@@ -1486,7 +1512,7 @@ const A={
       if(v==='on')c.push('「'+full+'」會重新出現在櫃姐的畫面');
       if(c.length){S.ui.confirm=key;S.ui.guard={title:'請確認',list:c,confirm:true};S.ui.jump='guard';return render()}}
     S.ui.guard=null;S.ui.confirm=null;
-    const p=old?{...old}:{id:E.nid||(E.nid='n'+Date.now().toString(36)+Math.random().toString(36).slice(2,4))};p.name=name;if(code)p.code=code;else delete p.code;
+    const p=old?{...old,nw:undefined}:{id:E.nid||(E.nid='n'+Date.now().toString(36)+Math.random().toString(36).slice(2,4))};p.name=name;if(code)p.code=code;else delete p.code;
     if(!old||!E.lock||catKind(E.cat)===catKind(old.cat))p.cat=E.cat;if(big){p.spec=E.cat+'g';delete p.unit}else if(!old||E.unit!==unitOf(old)||isBig(old.cat)){p.spec=E.unit;delete p.unit}
     p.tax=cs?+E.tax:isDur(E.cat)?0:1;if(E.cat==='goods')delete p.exp;else if(JSON.stringify(E.exp)!==JSON.stringify(old?expOf(old.id):[]))p.exp=E.exp.slice();if(!cs)p.price=price;else p.price=0;
     if(v==='off'||(!old&&E.off))p.off=1;if(v==='on')delete p.off;
@@ -1525,7 +1551,7 @@ async function onUpload(input){const files=[...(input.files||[])];if(!files.leng
 document.addEventListener('click',async e=>{const el=e.target.closest('[data-act]');if(!el)return;if(el.disabled)return;const f=A[el.dataset.act];if(!f)return;if(S.pending&&S.session&&!['pendgo','pendask','pendout','penddrop'].includes(el.dataset.act))return;if(!['checkout','closeok','mvsave','ptsave','asave','prodsave','ctsave'].includes(el.dataset.act)){S.ui.confirm=null;if(S.ui.guard&&(S.ui.guard.confirm||!(S.ui.miss||[]).length))S.ui.guard=null}
   const r=f(el.dataset.v,el,e);if(r&&r.then){await r;return}render()});
 /* 備註、回饋、名單這些純文字，打字時畫面其他地方不會變，不用重畫 */
-const FREE_TEXT=/^(note|mv\.note|ph\.note|pt\.note|adm\.note|close\.fb\..+|ui\.voidReason|ui\.cfg\.(staffText|ptText)\..+|ui\.cfg\.adminText)$/;
+const FREE_TEXT=/^(note|ui\.pa\.name|mv\.note|ph\.note|pt\.note|adm\.note|close\.fb\..+|ui\.voidReason|ui\.cfg\.(staffText|ptText)\..+|ui\.cfg\.adminText)$/;
 /* 記下打的字。composing＝還在選字，只記不重畫 */
 function typed(el,composing){let v=el.value;const g=S.ui.guard;if(el.inputMode==='numeric'&&el.type!=='password')v=v.replace(/[^\d]/g,'');if(!FREE_TEXT.test(el.dataset.bind)||S.ui.confirm||(g&&g.confirm)||(S.ui.miss||[]).length)needDraw=true;
   setPath(el.dataset.bind,v);unmiss(el.id);if(el.id.startsWith('pay-'))unmiss('paybox');S.ui.confirm=null;if(g&&g.confirm)S.ui.guard=null;
