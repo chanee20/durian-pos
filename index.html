@@ -261,26 +261,26 @@ const SEED_PRODUCTS=[
 {id:'JB200',code:'PP13-200',name:'祖傳金包榴槤',spec:'200g',cat:'200',price:530,tax:0},
 {id:'JF200',code:'PP198-200',name:'金鳳榴槤',spec:'200g',cat:'200',price:630,tax:0},
 {id:'ICMSW',code:'PI01',name:'貓山王榴槤冰淇淋',spec:'杯',cat:'ice',price:199,tax:1},
+{id:'NHB',code:'PI03',name:'貓山王榴槤奶皇包',spec:'顆',cat:'ice',price:200,tax:1},
+{id:'PFI',code:'PI04',name:'貓山王榴槤冰淇淋泡芙',spec:'顆',cat:'ice',price:150,tax:1},
 {id:'ICSDH',code:'PI13',name:'蘇丹皇榴槤冰淇淋',spec:'杯',cat:'ice',price:179,tax:1,pack:'60杯/箱'},
-{id:'PF1',code:'PI14',name:'豆酥朋貓山王榴槤泡芙',spec:'單顆',unit:'顆',cat:'ice',price:150,tax:1},
-{id:'PF6',code:'PI14-6',name:'豆酥朋貓山王榴槤泡芙（6入）',spec:'盒',cat:'ice',price:419,tax:1},
-{id:'PFI',name:'貓山王榴槤冰淇淋泡芙',spec:'顆',cat:'ice',price:150,tax:1},
-{id:'BAGS',name:'品牌簡易保冷袋',spec:'個',cat:'goods',price:30,tax:1},
-{id:'BAGL',name:'大保冷袋',spec:'榴槤貓',cat:'goods',price:150,tax:1},
-{id:'PLS',name:'小抱枕',spec:'個',cat:'goods',price:199,tax:1},
-{id:'PLL',name:'大抱枕',spec:'個',cat:'goods',price:899,tax:1},
-{id:'KC',name:'榴槤寶寶吊飾',spec:'個',cat:'goods',price:199,tax:1},
-{id:'PEN',name:'榴槤造型筆',spec:'支',cat:'goods',price:50,tax:1},
+{id:'PF1',code:'PI14',name:'豆穌朋貓山王榴槤泡芙',spec:'單顆',unit:'顆',cat:'ice',price:150,tax:1},
+{id:'PF6',code:'PI14-6',name:'豆穌朋貓山王榴槤泡芙（6入）',spec:'盒',cat:'ice',price:419,tax:1},
+{id:'BAGS',code:'BAGQQ',name:'簡易貓保冷袋',spec:'個',cat:'goods',price:30,tax:1},
+{id:'BAGL',code:'BAGPP',name:'榴槤貓保冷袋',spec:'個',cat:'goods',price:150,tax:1},
+{id:'PLS',code:'O48',name:'榴槤小抱枕',spec:'個',cat:'goods',price:199,tax:1},
+{id:'PLL',code:'O50',name:'榴槤大抱枕（含毯子）',spec:'個',cat:'goods',price:899,tax:1},
+{id:'KC',code:'O46',name:'榴槤小吊飾',spec:'個',cat:'goods',price:199,tax:1},
+{id:'PEN',name:'榴槤造型筆',spec:'支',cat:'goods',price:50,tax:1,off:1},
 {id:'WZW400',name:'貓山王中王',spec:'400g',cat:'400',price:1380,tax:0,off:1},
 {id:'HC400',name:'黑刺',spec:'400g',cat:'400',price:2050,tax:0,off:1},
 {id:'HR400',name:'紅肉',spec:'400g',cat:'400',price:1000,tax:0,off:1},
 {id:'MSW200',name:'貓山王',spec:'200g',cat:'200',price:620,tax:0,off:1},
 {id:'GJHC',name:'冠軍黑刺',spec:'盒',cat:'cs',price:0,tax:0,off:1},
 {id:'JZHJ',name:'極致黑金',spec:'盒',cat:'cs',price:0,tax:0,off:1},
-{id:'ZJ',name:'竹腳',spec:'盒',cat:'cs',price:0,tax:0,off:1},
-{id:'NHB',name:'奶皇包',spec:'盒',cat:'cs',price:0,tax:1,off:1}];
-const APP_VER='12/31 版⑦';
-/* 商品分類：400g、200g 免稅，冰品和周邊應稅；周邊只當贈品，不單賣 */
+{id:'ZJ',name:'竹腳',spec:'盒',cat:'cs',price:0,tax:0,off:1}];
+const APP_VER='12/31 版⑧';
+/* 商品分類：400g、200g 免稅，冰品和周邊應稅；周邊可以單賣，也當贈品和附袋 */
 /* 類目：總經理在「商品 → 管理類目」新增、改名、排順序、收起來，存在設定的 cats。
    這五個是內建的，編號不能改也不能刪；自己加的編號是 c 開頭。d:1＝榴槤類（免稅，結帳會附保冷袋） */
 const CATS0=[{id:'400',name:'榴槤 400g',d:1},{id:'200',name:'榴槤 200g',d:1},{id:'ice',name:'冰品甜點'},{id:'goods',name:'周邊贈品'},{id:'cs',name:'只在寄賣點賣'}];
@@ -338,7 +338,7 @@ combos:[
 {id:'D5',name:'小資雙金：金包＋金鳳 200g',price:1040,orig:1160,items:{JB200:1,JF200:1},gifts:{}}],
 addons:[
 {id:'X1',name:'蘇丹皇冰淇淋 1 杯',price:99,orig:179,items:{ICSDH:1},req:'any'},
-{id:'X2',name:'豆酥朋榴槤泡芙 6 入',price:359,orig:419,items:{PF6:1},req:'any'}],
+{id:'X2',name:'豆穌朋榴槤泡芙 6 入',price:359,orig:419,items:{PF6:1},req:'any'}],
 /* 每筆只送最高達到的那一份，不累送 */
 thresholds:[{min:2500,gift:'KC',label:'榴槤寶寶小吊飾'},{min:3500,gift:'PLS',label:'榴槤小抱枕'},{min:4000,gift:'BAGL',label:'大保冷袋'},{min:6500,gift:'PLL',label:'榴槤大抱枕被毯組'}]};
 const CAMPAIGN12B={name:'雙12暖心',start:'2026-12-13',end:'2026-12-31',thresholdMode:'highest',
@@ -351,7 +351,7 @@ combos:[
 {id:'E6',name:'泡芙 12 顆＋蘇丹皇冰 6 杯',price:1590,orig:1912,items:{PF6:2,ICSDH:6},gifts:{}}],
 addons:[
 {id:'Y1',name:'蘇丹皇冰淇淋 1 杯',price:149,orig:179,items:{ICSDH:1},req:'any'},
-{id:'Y2',name:'豆酥朋榴槤泡芙 6 入',price:379,orig:419,items:{PF6:1},req:'any'}],
+{id:'Y2',name:'豆穌朋榴槤泡芙 6 入',price:379,orig:419,items:{PF6:1},req:'any'}],
 /* 沿用雙12：每筆只送最高達到的那一份 */
 thresholds:CAMPAIGN12.thresholds};
 const CAMPAIGNS=[CAMPAIGN11,CAMPAIGN12,CAMPAIGN12B];
@@ -361,7 +361,7 @@ const AD=Object.fromEntries(CAMPAIGNS.flatMap(c=>c.addons).map(a=>[a.id,a]));
 const DEFAULT_CONFIG={staff:{tc:['美玲','淑芬'],ks:['秀英','雅惠'],zb:['櫃姐示範']},pt:{'cs-yq':['PT示範'],'cs-tc':['PT示範'],'cs-fx':['PT示範'],'cs-tm':['PT示範'],'cs-xy':['PT示範'],'cs-hc':['PT示範'],'cs-zb':['PT示範'],'mc-ks':['PT示範']},discountStep:10,discountCap:100,extraGiftCap:3,durianGiftCap:1,closeMode:'confirm',dealGifts:['BAGS','PLS','KC','PEN'],autoBag:true,tastingBase:1,tastingPer:10,lowStock:3,commission:0.1,demoV:3,admins:['行政'],codes:{"staff|zb|櫃姐示範": "91826ab353aab0a502e1da2d3fd083e48f7f31e8fd87c7e795f1b3a07dc123c0", "pt|cs-fx|PT示範": "69aebc45c813528a4ac620544b4e8906085ad723fc322403dd4036754ebbd1c2","pt|cs-tm|PT示範": "08de84dbe5ba529c3c76559709e0e566ef4d82a5c519497d4b45807951afcb21","pt|cs-xy|PT示範": "e3d18882dd873cdcd9826e40481b53887e08153469ef36b8ff2744dd2ef69263","pt|cs-hc|PT示範": "7e00ddeb2dcfb3d949a9a59baad292216acd11749ac7d8d4155cf7f1388505c6","pt|cs-zb|PT示範": "c9033630071f64c5d6aa4b1c59726d4083e7c831efb42a7a6c416a30457b90e3","pt|mc-ks|PT示範": "683500a0191d90b582d92da5580c12b054f76c2bd79d39a5c126d7afd3282186", "staff|tc|美玲": "36fd6609119a3ad3ed4773b060c4f676d55d0e75e976736ef691d3631e4aa517", "staff|tc|淑芬": "668b3778e6bc375a63ff31892d5e8a0a101c9dc09955e26f08abb495ac51e0e7", "staff|ks|秀英": "3a4cfba281cadcd1d679e24c8e2c00430c3ac943c9e02fc8414b82057dad66e8", "staff|ks|雅惠": "8caba75249a8842ca79ebd2a74aeede6cefc8e3726a282aad96604c727793d21", "pt|cs-yq|PT示範": "743ffb37bf7ea6c863465f356164c4fec0f695a3826b07ec20aa6fe0e1dc2c5e", "pt|cs-tc|PT示範": "501764d5ea16c597b68ff8c4ba3bfc88f0343b810e7f44a72fa197832a889497", "admin||行政": "effbee3feccca60353e8b131190e3a9bba544fc1b3304384f84043d1e6e1ec50"},costEnc:{"s": "jaYDEUvk/ebVhaZnGx5lWQ==", "i": "EaKKAHfArQLUJs/a", "d": "+kLWq9vFIPrZV/LVY1fnBCF8f141Exc4vBq4KWDhv98icTAn75Vqgu+77Y1di+o319dflUwBuAOeYSwV7UeN4UAlbL0Mx3GnoI6tnXC5Yss2jZa0kgKDKYeB550dVue8Y605kCnNjrQHuaD/5UrIGKPcbVSNe6T3ZT8a5NrmKhojyDEZEzT97Hu/bggs5sR3gQvhsoaphvReyJHaIr7Vl1iNOuJoTpvN5b52zYqDz8ncB1J/NDcyTiVl7kRWMUkObk6oCzYsadME2fJD+j2qEfWJ0i/oc6R5AACHSjjy8LSCHeE8E0owaXgBQxNna3Gg6B38WVggru9R+vqBvWP6rkwa9ZfSPYEssmiMWjWO7AzY/ejMnhD16uJUKmcey0ugFB5MUgVH/LNMAyLSYr4dpayJn6LNk/pw6OPVRRVjRM4fwS1IcBO5yWpM+Mb7KHIzYbyEjWOhoqD4OaBRwg==", "n": 200000},carry:{}};
 const MOVE_TYPES={in:{label:'進櫃',sign:1,col:'in'},restock:{label:'補貨',sign:1,col:'re'},withdraw:{label:'寄庫提領',sign:1,col:'wd'},deposit:{label:'寄庫',sign:-1,col:'dep'},return:{label:'撤櫃回倉',sign:-1,col:'other'},waste:{label:'銷毀',sign:-1,col:'other'},tasting:{label:'試吃',sign:-1,col:'taste'},gift:{label:'贈品',sign:-1,col:'gift'},linegift:{label:'LINE@贈品',sign:-1,col:'gift'}};
 /* 沒有活動的日子不顯示「組合」「加購」，一打開就是第一個類目。還沒有商品的類目先不顯示 */
-const catsFor=d=>{const c=campOf(d);return [...(c?[['combo',c.name+'組合'],['addon','加購']]:[]),...CATS.filter(k=>k.id!=='goods'&&k.id!=='cs'&&!k.off&&(k.id==='400'||PRODUCTS.some(p=>p.cat===k.id&&!p.off))).map(k=>[k.id,catName(k.id,{400:'400g',200:'200g'})])]};
+const catsFor=d=>{const c=campOf(d);return [...(c?[['combo',c.name+'組合'],['addon','加購']]:[]),...CATS.filter(k=>k.id!=='cs'&&!k.off&&!(k.id==='goods'&&S.session&&isSuper(S.session.store))&&(k.id==='400'||PRODUCTS.some(p=>p.cat===k.id&&!p.off))).map(k=>[k.id,catName(k.id,{400:'400g',200:'200g',goods:'周邊'})])]};
 const PAYS=[['cash','現金'],['card','刷卡'],['voucher','商券'],['other','其他']];
 const ISSUES=['擺太高','擺不夠滿','角度歪','結霜嚴重','價卡缺漏','包裝破損','溫度異常','其他'];
 const SLOTS=[];for(let h=10;h<=22;h++)SLOTS.push(h);
@@ -629,7 +629,7 @@ function demoData(day=demoDays()){
   const M=(id,store,date,time,ts,type,by,role,lines,reason,x)=>moves.push({id,store,date,time,ts,type,by,role,lines,reason,note:'',...x});
   const open={LS400:30,HZH400:30,SDH400:40,JB400:20,JF400:10,LGB400:30,HZH200:20,WZW200:20,JF200:20,JB200:20,ICSDH:60,ICMSW:30,PF6:70,BAGS:50,PLS:20,BAGL:20,KC:30};
   M('demo-ks-open',ks,addDay(D,-1),'',1,'in','行政','admin',open,'示範：高雄期初庫存');
-  M('demo-tc-open','tc',day.tc,'',2,'in','行政','admin',{HZH400:30,SDH400:30,LS400:30,LGB400:30,JB400:20,JF400:20,HZH200:20,WZW200:20,JF200:20,JB200:20,ICSDH:60,ICMSW:30,PF6:30,BAGS:50,BAGL:30,PLS:20,KC:40,PEN:30},'示範：台中開櫃進貨');
+  M('demo-tc-open','tc',day.tc,'',2,'in','行政','admin',{HZH400:30,SDH400:30,LS400:30,LGB400:30,JB400:20,JF400:20,HZH200:20,WZW200:20,JF200:20,JB200:20,ICSDH:60,ICMSW:30,PF6:30,BAGS:50,BAGL:30,PLS:20,KC:40},'示範：台中開櫃進貨');
   M('demo-tc-re2','tc',day.tc,'16:00',3,'restock','行政','admin',{LS400:10,ICSDH:10},'示範：第二批補貨',{seq:2});
   M('demo-ks-re1',ks,D,'11:00',4,'restock','行政','admin',{HZH400:10},'示範：補貨',{seq:1});
   const T=(n,time,cart,disc,reason,way,bag)=>{const t=buildTxn({id:'demo-ks-'+n,no:n,store:ks,date:D,time,ts:n+10,staff:st,cart:cart.map(([ref,qty])=>({kind:'product',ref,qty})),bag,disc,steps:disc/10,reason,pay:{},skipStock:true});t.pay[way]=t.total;txns.push(t)};
@@ -699,6 +699,10 @@ const Store={db:null,assets:undefined,
   migrate(){let ch=false;{const c=S.config,d=DEFAULT_CONFIG;c.staff=c.staff||{};c.codes=c.codes||{};for(const st of COUNTERS){if(!c.staff[st.id]&&d.staff[st.id]){c.staff[st.id]=d.staff[st.id].slice();ch=true}for(const n of (c.staff[st.id]||[])){const k='staff|'+st.id+'|'+n;if(!c.codes[k]&&d.codes[k]){c.codes[k]=d.codes[k];ch=true}}}}{const c=S.config,d=DEFAULT_CONFIG;c.pt=c.pt||{};c.codes=c.codes||{};for(const st of CONSIGNS){if(!c.pt[st.id]&&d.pt[st.id]){c.pt[st.id]=d.pt[st.id].slice();ch=true}for(const n of (c.pt[st.id]||[])){const k='pt|'+st.id+'|'+n;if(!c.codes[k]&&d.codes[k]){c.codes[k]=d.codes[k];ch=true}}}}
     /* 版⑦：總經理已經在這支手機改過商品的，清單是另外存的，也要補上冰淇淋泡芙 */
     {const c=S.config,L=c.products,n=SEED_PRODUCTS.find(p=>p.id==='PFI');if(n&&Array.isArray(L)&&L.length&&!L.some(p=>p.id===n.id||p.name===n.name)){const i=L.findIndex(p=>p.id==='PF6');L.splice(i<0?L.length:i+1,0,{...n});S.config=c;ch=true}}
+    /* 版⑧：實體櫃位完整 21 項。只換還沒被總經理改過名稱的，售價一律不動 */
+    {const c=S.config,L=c.products,U={NHB:'奶皇包',BAGS:'品牌簡易保冷袋',BAGL:'大保冷袋',PLS:'小抱枕',PLL:'大抱枕',KC:'榴槤寶寶吊飾',PF1:'豆酥朋貓山王榴槤泡芙',PF6:'豆酥朋貓山王榴槤泡芙（6入）'};
+      if(Array.isArray(L)&&L.some(p=>U[p.id]===p.name)){c.products=L.map(p=>{const n=SEED_PRODUCTS.find(x=>x.id===p.id);if(!n)return p;if(p.id==='PEN')return {...p,off:1};if(p.id==='PFI')return {...p,code:p.code||n.code};if(U[p.id]!==p.name)return p;
+        const q={...p,name:n.name,code:p.code||n.code,spec:p.id==='BAGL'||p.id==='NHB'?n.spec:p.spec};if(p.id==='NHB'&&p.cat==='cs'){q.cat=n.cat;q.tax=n.tax;q.price=p.price||n.price;delete q.off}return q});S.config=c;ch=true}}
     if(ch)this.localSave()},
   /* 手機裡的示範資料：舊的換成現在這份，之後每天跟著換日期。自己試按的紀錄一筆都不動；出錯就維持原樣 */
   freshDemo(v){const c=S.config,old=Object.fromEntries(COLLS.map(k=>[k,S[k]]));
@@ -829,7 +833,7 @@ function vSell(){if(sd()<today())return vSellPast();{const cs=catsFor(today());i
   else if(S.cat==='addon')for(const a of CAMP.addons){const ok=a.req==='any'?combos>0:a.req.some(r=>inCart('combo',r));const can=Math.min(...Object.entries(a.items).map(([k,q])=>Math.floor(left(k)/q)));const q=inCart('addon',a.id);
     h+='<button class="pc" data-act="add" data-k="addon" data-v="'+a.id+'"'+(!on||!ok||can<1?' disabled':'')+'>'+(q?'<span class="q">'+q+'</span>':'')+'<span class="n">'+esc(a.name)+'</span>'+(ok?'<span class="s">'+(a.noThreshold?'不計入滿額門檻':'指定套組加購')+'</span>':'<span class="lock">要先點'+(a.req==='any'?CAMP.name+'組合':a.req.map(r=>CB[r].name).join('、'))+'</span>')+foot(a.price,a.orig,SUP?'約 '+Math.min(...Object.entries(a.items).map(([k,q])=>Math.floor(leftTxt(k)/q))):'剩 '+Math.max(0,can),false)+'</button>'}
   else for(const p of PRODUCTS.filter(p=>p.cat===S.cat&&!p.off)){const l=left(p.id),q=inCart('product',p.id);
-    h+='<button class="pc" data-act="add" data-k="product" data-v="'+p.id+'"'+(l<1?' disabled':'')+'>'+(q?'<span class="q">'+q+'</span>':'')+'<span class="n">'+esc(p.name)+'</span><span class="s">'+esc((p.code?p.code+'・':'')+p.spec)+'</span>'+foot(p.price,0,(SUP?'約 '+leftTxt(p.id):'剩 '+l),!SUP&&l<=cfg().lowStock)+'</button>'}
+    h+='<button class="pc" data-act="add" data-k="product" data-v="'+p.id+'"'+(l<1||!p.price?' disabled':'')+'>'+(q?'<span class="q">'+q+'</span>':'')+'<span class="n">'+esc(p.name)+'</span><span class="s">'+esc((p.code?p.code+'・':'')+p.spec)+'</span>'+(p.price?foot(p.price,0,(SUP?'約 '+leftTxt(p.id):'剩 '+l),!SUP&&l<=cfg().lowStock):'<span class="lock">還沒有售價，請總經理到「商品」填</span>')+'</button>'}
   return h+'</div>';
 }
 /* ---------- 防呆：按了才告訴她缺什麼，並跳到那一格 ---------- */
@@ -1161,7 +1165,7 @@ function vProducts(){const lock=!S.costs;const cp=cfg().cprice||{};
     return '<div class="line"><div><div class="nm">'+esc(pname(p.id))+'</div><div class="sub">'+esc(sub)+'</div></div><div class="amt">'+(base?money(base):'—')+'</div><button class="mini" data-act="prodopen" data-v="'+p.id+'">修改</button></div>'};
   let h='<h1>商品</h1><p class="small" style="margin-top:-8px">改好按儲存就生效，各櫃位約 20 秒內會更新。以前的交易和報表不會變。</p><button class="btn" style="margin:6px 0 14px" data-act="prodnew">＋ 新增商品</button><button class="btn ghost" style="margin:-4px 0 14px" data-act="catsopen">管理類目（新增、改名、排順序）</button>';
   if(lock)h+='<div class="msg warn">成本還鎖著，所以看不到也改不了成本。請到「每日」最下面的「設定」，用原本的 PIN 解開一次。</div>';
-  for(const {id:k,name:l} of CATS){const list=PRODUCTS.filter(p=>p.cat===k&&!p.off);if(list.length)h+='<div class="card"><h3>'+esc(l)+'（'+list.length+'）</h3>'+(k==='goods'?'<p class="small" style="margin-top:-4px">當贈品和附袋用，不會出現在結帳商品裡。金額是算讓利用的。</p>':'')+list.map(row).join('')+'</div>'}
+  for(const {id:k,name:l} of CATS){const list=PRODUCTS.filter(p=>p.cat===k&&!p.off);if(list.length)h+='<div class="card"><h3>'+esc(l)+'（'+list.length+'）</h3>'+(k==='goods'?'<p class="small" style="margin-top:-4px">櫃位可以單獨賣，也會當贈品和附袋用。當贈品時，售價是算讓利用的。</p>':'')+list.map(row).join('')+'</div>'}
   const off=PRODUCTS.filter(p=>p.off&&rawProducts().some(x=>x.id===p.id));const o=(S.ui.open||{})['prod-off'];
   if(off.length)h+='<details class="card"'+(o?' open':'')+'><summary data-act="dtoggle" data-v="prod-off">收起來的商品（'+off.length+'）</summary><p class="small">櫃姐看不到，也不能賣。按「修改」可以重新開賣。</p>'+off.map(row).join('')+'</details>';
   return h}
@@ -1169,7 +1173,8 @@ function vProd(){const E=S.ui.pr;if(!E)return '';const old=E.id?rawProducts().fi
   const f=(id,label,ph,mode)=>'<div class="field" style="grid-template-columns:6.5em minmax(0,1fr)"><label for="pr-'+id+'">'+label+'</label><input id="pr-'+id+'" class="in'+(mode?' r':'')+need('pr-'+id)+'"'+(mode?' inputmode="'+mode+'"':'')+' autocomplete="off" placeholder="'+esc(ph||'')+'" value="'+esc(E[id]??'')+'" data-bind="ui.pr.'+id+'"></div>';
   const chips=(k,list,cur)=>'<div class="chips wrap" style="padding:0 0 8px">'+list.map(([v,l])=>'<button class="chip sm'+(String(cur)===String(v)?' on':'')+'" data-act="prodset" data-v="'+k+'|'+v+'">'+esc(l)+'</button>').join('')+'</div>';
   let h='<div class="sh-h"><h2>'+(old?'修改商品':'新增商品')+'</h2><button class="x" data-act="closesheet" aria-label="關閉">×</button></div>';
-  if(old&&old.off)h+='<div class="msg gold">這個商品目前收起來，櫃姐看不到。</div>';
+  if(!old){const L=rawProducts().filter(p=>p.off);if(L.length)h+='<div class="sec">先看看是不是這些？點一下就能重新開賣</div><div class="chips wrap" style="padding:0 0 8px">'+L.map(p=>'<button class="chip sm" data-act="prodopen" data-v="'+p.id+'">'+esc(pname(p.id))+'</button>').join('')+'</div><div class="sec">都不是，自己新增一個</div>'}
+  if(old&&old.off)h+='<div class="msg gold">這個商品目前收起來，櫃姐看不到。要賣的話，看一下售價，再按最下面「重新開賣」。</div>';
   else if(old&&catOf(old.cat).off)h+='<div class="msg gold">「'+esc(catOf(old.cat).name)+'」整個類目收起來了，所以櫃姐看不到這個商品。要賣的話，請到「管理類目」按「重新使用」。</div>';
   {const cl=CATS.filter(c=>c.id===E.cat||(!c.off&&(!E.lock||catKind(c.id)===catKind(old.cat)))).map(c=>[c.id,c.name]);
     if(cl.length<2)h+='<p class="small">類目：'+esc(catOf(E.cat).name)+'（已經有紀錄，不能換類目）</p>';
@@ -1177,7 +1182,7 @@ function vProd(){const E=S.ui.pr;if(!E)return '';const old=E.id?rawProducts().fi
   h+=f('name','名稱',E.cat==='400'||E.cat==='200'?'不用打 '+E.cat+'g':'');
   if(!['400','200'].includes(E.cat))h+='<div class="sec">怎麼算一份</div>'+chips('unit',[...new Set([...UNITS,E.unit])].filter(Boolean).map(u=>[u,u]),E.unit);
   if(E.cat==='cs')h+='<div class="sec">稅別（對百貨對帳單用）</div>'+chips('tax',[['0','榴槤類（免稅）'],['1','冰品類（應稅）']],E.tax);
-  else h+=f('price',E.cat==='goods'?'價值（元）':'售價（元）','','numeric');
+  else h+=f('price','售價（元）',E.cat==='goods'?'空白＝只當贈品，不能單賣':'','numeric');
   if(E.cat!=='goods')h+=f('cprice','寄賣價（元）',E.cat==='cs'?'':'空白＝跟售價一樣','numeric');
   if(S.costs)h+=f('cost','成本（元）','可以先空白','decimal');
   h+=f('code','公司品號','可以不填');
@@ -1197,7 +1202,7 @@ const catKind=id=>isBig(id)||id==='goods'||id==='cs'?id:isDur(id)?'d':'n';
 function vCats(){const E=S.ui.ct;if(!E)return '';const need=k=>(S.ui.miss||[]).includes(k)?' need':'';
   let h='<div class="sh-h"><h2>管理類目</h2><button class="x" data-act="closesheet" aria-label="關閉">×</button></div><p class="small">由上到下，就是櫃姐結帳和盤點時看到的順序。改好要按最下面的「儲存」。</p>';
   E.list.forEach((c,i)=>{const all=rawProducts().filter(p=>p.cat===c.id),on=all.filter(p=>!p.off).length,mine=!CATS0.some(b=>b.id===c.id);
-    const note=c.off?'收起來了，櫃姐看不到':!all.length?'還沒有商品，放進商品後櫃姐才看得到':(on?on+' 項商品':'商品都收起來了')+(c.id==='goods'?'，當贈品用，不會出現在結帳':c.id==='cs'?'，只出現在寄賣盤點':'');
+    const note=c.off?'收起來了，櫃姐看不到':!all.length?'還沒有商品，放進商品後櫃姐才看得到':(on?on+' 項商品':'商品都收起來了')+(c.id==='goods'?'，櫃位可以單獨賣，也當贈品用':c.id==='cs'?'，只出現在寄賣盤點':'');
     h+='<div class="ct'+(c.off?' off':'')+'"><div class="ct-r"><input id="ct-'+c.id+'" class="in'+need('ct-'+c.id)+'" autocomplete="off" aria-label="類目名稱" placeholder="類目名稱，例如：禮盒" value="'+esc(c.name)+'" data-bind="ui.ct.list.'+i+'.name"><button class="mini" data-act="ctmove" data-v="'+i+'|-1" aria-label="往上移"'+(i?'':' disabled')+'>↑</button><button class="mini" data-act="ctmove" data-v="'+i+'|1" aria-label="往下移"'+(i<E.list.length-1?'':' disabled')+'>↓</button></div>'+
       (c.isNew?'<div class="chips wrap'+need('ctk-'+c.id)+'" id="ctk-'+c.id+'" style="padding:8px 0 0">'+[['1','榴槤（免稅，會附保冷袋）'],['0','其他商品（應稅）']].map(([v,l])=>'<button class="chip sm'+(c.kind===v?' on':'')+'" data-act="ctkind" data-v="'+i+'|'+v+'">'+l+'</button>').join('')+'</div>':'')+
       '<div class="ct-r"><span class="small">'+(isBig(c.id)?note+'・活動和贈品會用到，不能收起來':note)+'</span>'+(isBig(c.id)?'':mine&&!all.length?'<button class="mini" data-act="ctdel" data-v="'+i+'">刪除</button>':'<button class="mini'+(c.off?' on':'')+'" data-act="ctoff" data-v="'+i+'">'+(c.off?'重新使用':'收起來')+'</button>')+'</div></div>'});
@@ -1474,7 +1479,7 @@ const A={
     if(blockIf(list,miss))return render();
     const key=v?'prod-'+v:'prod';const chg=old&&prodChanged(old,E);
     if(S.ui.confirm!==key){const c=[];const full=name+(big?' '+E.cat+'g':'');
-      if(!old)c.push('新增「'+full+'」'+(cs?'，寄賣價 '+money(cp):'，'+(E.cat==='goods'?'價值 ':'售價 ')+money(price))+(E.off?'。先不讓櫃姐看到':''));
+      if(!old)c.push('新增「'+full+'」'+(cs?'，寄賣價 '+money(cp):'，'+(price?'售價 '+money(price):'只當贈品，不單賣'))+(E.off?'。先不讓櫃姐看到':''));
       else if(!cs&&price!==old.price){c.push('「'+full+'」'+money(old.price)+' 改成 '+money(price)+(old.off&&v!=='on'?'':'，存了之後各櫃位就用新價錢'));if(old.price&&Math.abs(price-old.price)/old.price>0.3)c.push('⚠️ 跟原本差很多，有沒有多打或少打一個數字？')}
       if(cost&&(cs?cp:price)&&E.cat!=='goods'&&cost>=(cs?cp:price))c.push('⚠️ 成本 '+money(cost)+' 比售價還高，對嗎？');
       if(v==='off'){const l=leftEverywhere(E.id);c.push('收起來之後，櫃姐就不能賣「'+full+'」');if(l.length)c.push('⚠️ 還有庫存：'+l.map(x=>x[0]+' '+x[1]).join('、')+'。盤點、收櫃、退回還是看得到')}
@@ -1494,7 +1499,7 @@ const A={
     E.busy=true;render();if(costs){trimCosts(costs,was);q.costEnc=await sealCosts(S.bossPin,costs,was)}
     const ok=await Store.saveProducts(q);E.busy=false;if(!ok)return render();
     if(costs)setCosts({c:costs,w:was});S.sheet=null;S.ui.pr=null;
-    toast(!old?(p.off?'已新增，先收起來':cs?'已新增，寄賣盤點看得到了':p.cat==='goods'?'已新增。要讓櫃姐能加送，請到「設定」點選':'已新增。行政登錄進貨後，櫃姐就能賣'):v==='off'?'已收起來':v==='on'?'已重新開賣':'已儲存');render()},
+    toast(!old?(p.off?'已新增，先收起來':cs?'已新增，寄賣盤點看得到了':p.cat==='goods'?'已新增。行政登錄進貨後，櫃姐就能賣。要能加送，請到「設定」點選':'已新增。行政登錄進貨後，櫃姐就能賣'):v==='off'?'已收起來':v==='on'?'已重新開賣':'已儲存');render()},
   cfggift(v){const g=S.ui.cfg.dealGifts;const i=g.indexOf(v);if(i>=0)g.splice(i,1);else g.push(v)},
   cfgbag(){S.ui.cfg.autoBag=!S.ui.cfg.autoBag},
   cfgclose(v){S.ui.cfg.closeMode=v},
